@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcoSort AI - Smart Waste Classification</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -13,7 +12,6 @@
 
     <header>
         <h1>EcoSort <span>AI</span></h1>
-
         <nav>
             <a href="#home">Home</a>
             <a href="#scanner">AI Scanner</a>
@@ -23,11 +21,9 @@
 
     <section class="hero" id="home">
         <h2>Smart Waste <span>Classification</span></h2>
-
         <p>
             Kenali jenis sampah dengan bantuan Artificial Intelligence.
-            Upload gambar sampah dan biarkan EcoSort AI membantu
-            mengidentifikasi kategorinya.
+            Gunakan kamera atau upload gambar untuk mengidentifikasi sampah.
         </p>
     </section>
 
@@ -35,15 +31,33 @@
 
         <section class="scanner" id="scanner">
             <h3>AI Waste Scanner</h3>
+            <p>Pilih kamera atau upload gambar sampah.</p>
 
-            <p>
-                Upload gambar sampah untuk memulai proses klasifikasi.
-            </p>
+            <!-- CAMERA SECTION -->
+            <div class="camera-area">
+                <h4>Camera Scanner</h4>
+
+                <video id="camera" autoplay playsinline muted></video>
+
+                <div class="camera-buttons">
+                    <button type="button" id="startCamera">
+                        Start Camera
+                    </button>
+
+                    <button type="button" id="stopCamera" disabled>
+                        Stop Camera
+                    </button>
+
+                    <button type="button" id="captureButton" disabled>
+                        Capture Photo
+                    </button>
+                </div>
+            </div>
 
             <div class="upload-area">
                 <div class="upload-icon">♻️</div>
-                <h4>Pilih Gambar Sampah</h4>
-                <p>Format JPG, JPEG, atau PNG</p>
+                <h4>Atau Upload Gambar</h4>
+                <p>Format JPG, JPEG, PNG, atau WEBP</p>
 
                 <input
                     type="file"
@@ -52,6 +66,7 @@
                 >
             </div>
 
+            <!-- IMAGE PREVIEW -->
             <img id="preview" alt="Preview gambar sampah">
 
             <br>
@@ -69,8 +84,8 @@
 
             <div class="info-card">
                 <div class="icon">📷</div>
-                <h4>Upload Image</h4>
-                <p>Masukkan gambar sampah yang ingin diidentifikasi.</p>
+                <h4>Camera & Upload</h4>
+                <p>Gunakan kamera atau masukkan gambar sampah.</p>
             </div>
 
             <div class="info-card">
