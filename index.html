@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSort AI - Smart Waste Classification</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>EcoSort <span>AI</span></h1>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#scanner">AI Scanner</a>
+            <a href="#about">About</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <h2>Smart Waste <span>Classification</span></h2>
+
+        <p>
+            Kenali jenis sampah dengan bantuan Artificial Intelligence.
+            Upload gambar sampah dan biarkan EcoSort AI membantu
+            mengidentifikasi kategorinya.
+        </p>
+    </section>
+
+    <main class="container">
+
+        <section class="scanner" id="scanner">
+            <h3>AI Waste Scanner</h3>
+
+            <p>
+                Upload gambar sampah untuk memulai proses klasifikasi.
+            </p>
+
+            <div class="upload-area">
+                <div class="upload-icon">♻️</div>
+                <h4>Pilih Gambar Sampah</h4>
+                <p>Format JPG, JPEG, atau PNG</p>
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+            </div>
+
+            <img id="preview" alt="Preview gambar sampah">
+
+            <br>
+
+            <button id="analyzeButton" disabled>
+                Analisis Sampah
+            </button>
+
+            <div id="result" aria-live="polite">
+                Memuat model AI...
+            </div>
+        </section>
+
+        <section class="info" id="about">
+
+            <div class="info-card">
+                <div class="icon">📷</div>
+                <h4>Upload Image</h4>
+                <p>Masukkan gambar sampah yang ingin diidentifikasi.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="icon">🤖</div>
+                <h4>AI Detection</h4>
+                <p>Model Machine Learning menganalisis gambar secara otomatis.</p>
+            </div>
+
+            <div class="info-card">
+                <div class="icon">🌱</div>
+                <h4>Eco Awareness</h4>
+                <p>Bantu meningkatkan kesadaran untuk memilah sampah.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 EcoSort AI | Smart Waste Classification Project</p>
+        <p>Powered by TensorFlow.js and Artificial Intelligence</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
