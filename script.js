@@ -1,8 +1,14 @@
 
 let model;
 let classNames = [];
+
 let cameraStream = null;
 let imageReady = false;
+let cameraPaused = false;
+
+// ===============================
+// ELEMENTS
+// ===============================
 
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
@@ -15,6 +21,8 @@ const stopCameraButton = document.getElementById("stopCamera");
 const captureButton = document.getElementById("captureButton");
 
 analyzeButton.disabled = true;
+stopCameraButton.disabled = true;
+captureButton.disabled = true;
 
 // ===============================
 // LOAD AI MODEL
@@ -24,8 +32,13 @@ async function loadModel() {
     try {
         result.innerText = "Memuat model AI...";
 
-        model = await tf.loadGraphModel("./model/model.json");
-
+        if (typeof tf === "undefined") {
+            throw new Error("TensorFlow.js tidak ditemukan.");
+        }
+        model = await tf.loadGraphModel(
+            new URL("./model/model.json", window.location.href).href
+        );
+        
         const response = await fetch("./model/class_names.txt");
 
         if (!response.ok) {
@@ -33,13 +46,17 @@ async function loadModel() {
         }
 
         const text = await response.text();
-        classNames = text.trim().split(/\r?\n/);
+
+        classNames = text
+            .split(/\r?\n/)
+            .map(name => name.trim())
+            .filter(name => name !== "");
 
         if (classNames.length !== 9) {
             throw new Error("Jumlah kategori harus 9");
         }
 
-        analyzeButton.disabled = false;
+        analyzeButton.disabled = !imageReady;
 
         result.innerText =
             "AI berhasil dimuat! Silakan gunakan kamera atau upload gambar.";
@@ -54,7 +71,7 @@ async function loadModel() {
         analyzeButton.disabled = true;
 
         result.innerText =
-            "Model gagal dimuat. Periksa folder model dan koneksi internet.";
+            "Model gagal dimuat: " + error.message;
     }
 }
 
@@ -65,7 +82,29 @@ async function loadModel() {
 startCameraButton.addEventListener("click", async function () {
 
     try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+
+        // Jika stream masih aktif, lanjutkan video
+        if (
+            cameraStream &&
+            cameraStream.getVideoTracks().some(
+                track => track.readyState === "live"
+            )
+        ) {
+
+            await camera.play();
+
+            cameraPaused = false;
+
+            result.innerText =
+                "Kamera berjalan kembali!";
+
+            return;
+        }
+
+        if (
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
             throw new Error("Browser tidak mendukung akses kamera.");
         }
 
@@ -84,6 +123,8 @@ startCameraButton.addEventListener("click", async function () {
 
         camera.style.display = "block";
 
+        cameraPaused = false;
+
         startCameraButton.disabled = true;
         stopCameraButton.disabled = false;
         captureButton.disabled = false;
@@ -92,10 +133,11 @@ startCameraButton.addEventListener("click", async function () {
             "Kamera aktif! Arahkan kamera ke sampah.";
 
     } catch (error) {
+
         console.error("Camera Error:", error);
 
         result.innerText =
-            "Kamera gagal dibuka. Izinkan akses kamera dan pastikan website menggunakan HTTPS.";
+            "Kamera gagal dibuka: " + error.message;
     }
 });
 
@@ -106,11 +148,20 @@ startCameraButton.addEventListener("click", async function () {
 function stopCamera() {
 
     if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
         cameraStream = null;
     }
 
     camera.srcObject = null;
+
+    camera.pause();
+
+    cameraPaused = false;
+
     camera.style.display = "none";
 
     startCameraButton.disabled = false;
@@ -119,7 +170,9 @@ function stopCamera() {
 }
 
 stopCameraButton.addEventListener("click", function () {
+
     stopCamera();
+
     result.innerText = "Kamera telah dimatikan.";
 });
 
@@ -130,7 +183,9 @@ stopCameraButton.addEventListener("click", function () {
 captureButton.addEventListener("click", function () {
 
     if (!cameraStream || !camera.videoWidth) {
+
         result.innerText = "Kamera belum siap.";
+
         return;
     }
 
@@ -149,17 +204,32 @@ captureButton.addEventListener("click", function () {
         canvas.height
     );
 
+    // Simpan gambar hasil capture
+    const imageData = canvas.toDataURL("image/jpeg", 0.9);
+
+    // Tampilkan hasil capture
     preview.onload = function () {
+
         preview.style.display = "block";
+
         imageReady = true;
+
+        analyzeButton.disabled = !model;
 
         result.innerText =
             "Foto berhasil diambil! Tekan Analisis Sampah.";
     };
 
-    preview.src = canvas.toDataURL("image/jpeg", 0.9);
+    preview.src = imageData;
 
+    // Freeze video tanpa mematikan kamera
+    camera.pause();
+
+    cameraPaused = true;
+
+    // Kosongkan input upload
     imageInput.value = "";
+
 });
 
 // ===============================
@@ -173,16 +243,23 @@ imageInput.addEventListener("change", function () {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
+
         result.innerText = "File harus berupa gambar.";
+
         imageInput.value = "";
+
         return;
     }
 
     const imageURL = URL.createObjectURL(file);
 
     preview.onload = function () {
+
         preview.style.display = "block";
+
         imageReady = true;
+
+        analyzeButton.disabled = !model;
 
         result.innerText =
             "Gambar berhasil dipilih. Tekan Analisis Sampah.";
@@ -191,14 +268,17 @@ imageInput.addEventListener("change", function () {
     };
 
     preview.onerror = function () {
+
         result.innerText = "Gambar gagal ditampilkan.";
+
         URL.revokeObjectURL(imageURL);
     };
 
     preview.src = imageURL;
 
-    // Menghentikan kamera jika pengguna memilih upload
+    // Hentikan kamera jika pengguna memilih upload
     stopCamera();
+
 });
 
 // ===============================
@@ -208,13 +288,21 @@ imageInput.addEventListener("change", function () {
 analyzeButton.addEventListener("click", async function () {
 
     if (!model) {
+
         result.innerText = "Model AI belum siap.";
+
         return;
     }
 
-    if (!imageReady) {
+    if (
+        !imageReady ||
+        !preview.complete ||
+        preview.naturalWidth === 0
+    ) {
+
         result.innerText =
             "Silakan ambil foto atau upload gambar terlebih dahulu.";
+
         return;
     }
 
@@ -222,15 +310,19 @@ analyzeButton.addEventListener("click", async function () {
     let prediction;
 
     try {
+
         analyzeButton.disabled = true;
 
-        result.innerText = "AI sedang menganalisis gambar...";
+        result.innerText =
+            "AI sedang menganalisis gambar...";
 
         tensor = tf.tidy(() => {
+
             return tf.browser.fromPixels(preview)
                 .resizeBilinear([128, 128])
                 .toFloat()
                 .expandDims(0);
+
         });
 
         prediction = model.predict(tensor);
@@ -240,8 +332,11 @@ analyzeButton.addEventListener("click", async function () {
         let maxIndex = 0;
 
         for (let i = 1; i < probabilities.length; i++) {
+
             if (probabilities[i] > probabilities[maxIndex]) {
+
                 maxIndex = i;
+
             }
         }
 
@@ -260,10 +355,11 @@ analyzeButton.addEventListener("click", async function () {
         console.log("Confidence:", confidence + "%");
 
     } catch (error) {
+
         console.error("Prediction Error:", error);
 
         result.innerText =
-            "Terjadi kesalahan saat menganalisis gambar.";
+            "Terjadi kesalahan saat menganalisis gambar: " + error.message;
 
     } finally {
 
@@ -271,7 +367,7 @@ analyzeButton.addEventListener("click", async function () {
 
         if (prediction) prediction.dispose();
 
-        analyzeButton.disabled = !model;
+        analyzeButton.disabled = !(model && imageReady);
     }
 });
 
@@ -281,5 +377,8 @@ analyzeButton.addEventListener("click", async function () {
 
 loadModel();
 
-// Stop camera when leaving the page
+// ===============================
+// STOP CAMERA WHEN LEAVING PAGE
+// ===============================
+
 window.addEventListener("beforeunload", stopCamera);
